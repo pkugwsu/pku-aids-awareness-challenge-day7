@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Day 7 · 微光许愿池</title>
+<style>
+  :root{
+    --bg:#FBF8F3;          /* 米白底 */
+    --card:#FFFFFF;
+    --red:#C8102E;         /* 正红点缀 */
+    --red-soft:#E63946;
+    --ink:#2B2B2B;
+    --ink-2:#6B6B6B;
+    --line:#EDE6DB;
+    --night:#1B2240;       /* 夜空 */
+    --night-2:#2A3560;
+    --gold:#F2C86B;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .app{max-width:520px;margin:0 auto;padding:0 20px 40px;position:relative;}
+
+  /* ===== 顶部标题 ===== */
+  .head{padding:34px 0 18px;text-align:center;position:relative;}
+  .badge{
+    display:inline-block;font-size:12px;letter-spacing:2px;
+    color:var(--red);border:1px solid rgba(200,16,46,.35);
+    border-radius:999px;padding:4px 12px;background:rgba(200,16,46,.04);
+  }
+  .title{
+    font-size:28px;font-weight:800;letter-spacing:2px;margin:14px 0 8px;
+  }
+  .title em{color:var(--red);font-style:normal;}
+  .sub{font-size:13px;color:var(--ink-2);line-height:1.7;}
+
+  /* ===== 卡片 ===== */
+  .card{
+    background:var(--card);border-radius:20px;padding:22px 20px;
+    box-shadow:0 8px 30px rgba(43,43,43,.06);
+    border:1px solid var(--line);
+    margin-top:18px;
+  }
+  .step{display:none;}
+  .step.on{display:block;animation:fadeUp .45s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ===== 表单 ===== */
+  .field{margin-bottom:16px;}
+  .label{font-size:13px;font-weight:600;margin-bottom:8px;display:block;}
+  .label span{color:var(--red);}
+  input[type=text],textarea{
+    width:100%;border:1.5px solid var(--line);background:#FFFDFA;
+    border-radius:14px;padding:13px 14px;font-size:15px;color:var(--ink);
+    font-family:inherit;outline:none;transition:.2s;
+  }
+  input[type=text]:focus,textarea:focus{
+    border-color:rgba(200,16,46,.55);background:#fff;
+    box-shadow:0 0 0 4px rgba(200,16,46,.06);
+  }
+  textarea{min-height:132px;resize:none;line-height:1.75;}
+  .counter{text-align:right;font-size:12px;color:#AAA;margin-top:6px;}
+  .err{font-size:12px;color:var(--red);margin-top:6px;display:none;}
+  .err.on{display:block;}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+  .tag{
+    font-size:12px;padding:7px 12px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);color:var(--ink-2);background:#FFFDFA;transition:.2s;
+  }
+  .tag:active,.tag.active{border-color:var(--red);color:var(--red);background:rgba(200,16,46,.05);}
+
+  /* ===== 按钮 ===== */
+  .btn{
+    width:100%;border:none;border-radius:14px;padding:15px;
+    font-size:16px;font-weight:700;letter-spacing:1px;cursor:pointer;
+    background:var(--red);color:#fff;font-family:inherit;
+    box-shadow:0 8px 20px rgba(200,16,46,.24);transition:.18s;
+  }
+  .btn:active{transform:translateY(1px);box-shadow:0 4px 12px rgba(200,16,46,.22);}
+  .btn.ghost{
+    background:#fff;color:var(--red);border:1.5px solid rgba(200,16,46,.4);
+    box-shadow:none;margin-top:10px;
+  }
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+
+  /* ===== 夜空舞台 ===== */
+  .stage{
+    position:fixed;inset:0;background:linear-gradient(180deg,#141A33 0%,var(--night) 45%,#2C3866 100%);
+    z-index:999;display:none;overflow:hidden;
+  }
+  .stage.on{display:block;}
+  .stage .stars-bg{position:absolute;inset:0;}
+  .dot{position:absolute;background:#fff;border-radius:50%;opacity:.5;animation:tw 2.6s infinite ease-in-out;}
+  @keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.9;transform:scale(1.15)}}
+
+  .flyText{
+    position:fixed;font-size:15px;line-height:1.7;color:#EAF0FF;
+    text-align:center;padding:0 30px;font-weight:600;letter-spacing:1px;
+    transition:all 1.1s cubic-bezier(.5,-0.2,.5,1.2);
+  }
+  .flyText .star-burst{
+    position:absolute;inset:-20px;border-radius:50%;
+    background:radial-gradient(circle,rgba(242,200,107,.5) 0%,transparent 70%);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(.9);opacity:.4}50%{transform:scale(1.2);opacity:.85}}
+
+  .stageTip{
+    position:absolute;bottom:12%;left:0;right:0;text-align:center;
+    color:#C9D3EE;font-size:14px;letter-spacing:2px;opacity:0;transition:.6s;
+  }
+  .stageTip.on{opacity:1;}
+
+  .poolGlow{
+    position:absolute;left:50%;bottom:-120px;width:520px;height:300px;
+    transform:translateX(-50%);
+    background:radial-gradient(ellipse at center,rgba(200,16,46,.35) 0%,rgba(242,200,107,.12) 45%,transparent 75%);
+    filter:blur(6px);
+  }
+
+  /* ===== 结果页 ===== */
+  .hero{
+    text-align:center;padding:26px 18px 20px;border-radius:20px;
+    background:linear-gradient(180deg,#FFF6F0 0%,#FFFFFF 100%);
+    border:1px solid rgba(200,16,46,.12);
+  }
+  .hero .ribbon{width:66px;height:66px;margin:0 auto 12px;}
+  .hero h2{font-size:21px;margin:0 0 10px;letter-spacing:1px;}
+  .hero p{font-size:14px;color:var(--ink-2);line-height:1.9;margin:0;}
+  .score{
+    display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+    background:rgba(200,16,46,.06);color:var(--red);
+    padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;
+  }
+  .score b{font-size:22px;}
+  .quote{
+    margin-top:18px;font-size:15px;line-height:2;color:var(--ink);
+    text-align:center;letter-spacing:.5px;
+  }
+  .quote b{color:var(--red);}
+  .note{font-size:12px;color:#999;line-height:1.8;margin-top:14px;text-align:center;}
+
+  /* 星光墙 */
+  .wall{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+  .wish{
+    background:#FFFDFA;border:1px solid var(--line);border-radius:14px;
+    padding:12px;font-size:13px;line-height:1.75;color:#4A4A4A;
+    position:relative;
+  }
+  .wish::before{
+    content:"✦";position:absolute;top:6px;right:9px;color:var(--gold);font-size:11px;
+  }
+  .wish small{display:block;margin-top:8px;color:#B5B5B5;font-size:11px;}
+  .sec-title{font-size:15px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:3px;height:15px;background:var(--red);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 头部 -->
+  <div class="head">
+    <span class="badge">DAY 7 · 防艾宣传</span>
+    <h1 class="title">微光<em>许愿池</em></h1>
+    <p class="sub">写下一句防艾宣言，或给感染者一句祝福<br>它会化作一颗星，落进今夜的许愿池</p>
+  </div>
+
+  <!-- Step 1：留言提交 -->
+  <section class="step on" id="stepForm">
+    <div class="card">
+      <div class="field">
+        <label class="label">姓名 <span>*</span></label>
+        <input type="text" id="name" placeholder="请输入 2-20 个字符" maxlength="20">
+        <div class="err" id="errName">姓名需为 2-20 个字符</div>
+      </div>
+
+      <div class="field">
+        <label class="label">学号 <span>*</span></label>
+        <input type="text" id="sid" placeholder="请输入 8-20 位数字" maxlength="20" inputmode="numeric">
+        <div class="err" id="errSid">学号需为 8-20 位数字</div>
+      </div>
+
+      <div class="field">
+        <label class="label">我的微光留言 <span>*</span></label>
+        <textarea id="msg" maxlength="80" placeholder="例如：了解即是最好的保护，愿每个人都平安。"></textarea>
+        <div class="counter"><span id="cnt">0</span>/80</div>
+        <div class="err" id="errMsg">请写下 5 个字以上的留言</div>
+        <div class="tags" id="tags">
+          <span class="tag">科学防艾，从我做起</span>
+          <span class="tag">愿每一位感染者被温柔以待</span>
+          <span class="tag">不歧视，是我们的底线</span>
+        </div>
+      </div>
+
+      <button class="btn" id="btnSubmit">点亮我的星 ✦</button>
+      <p class="note">留言经人工审核通过后公开展示<br>涉及隐私、歧视或不当言论的留言不予展示</p>
+    </div>
+  </section>
+
+  <!-- Step 2：结果页 -->
+  <section class="step" id="stepDone">
+    <div class="hero">
+      <svg class="ribbon" viewBox="0 0 100 100">
+        <path d="M50 8C38 22 20 40 20 56c0 16 13 28 30 28s30-12 30-28C80 40 62 22 50 8z"
+              fill="none" stroke="#C8102E" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M50 8C38 22 20 40 20 56" fill="none" stroke="#E63946" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <h2>你的微光，已经点亮</h2>
+      <p>谢谢你为防艾发出了自己的声音。<br>拒绝歧视，从不因拥抱而感染；<br>科学防护，让每一份善意都有力量。</p>
+      <div class="score">本日获得 <b>10</b> 分</div>
+    </div>
+
+    <div class="card">
+      <div class="quote">
+        「 愿每一颗孤独的星<br>都能在夜里被另一颗<b>看见</b> 」
+      </div>
+      <p class="note">留言已提交，审核通过后将在星光墙展示</p>
+      <button class="btn ghost" id="btnWall">看看星光墙</button>
+    </div>
+  </section>
+
+  <!-- Step 3：星光墙 -->
+  <section class="step" id="stepWall">
+    <div class="card">
+      <h3 class="sec-title">星光墙 · 审核通过</h3>
+      <div class="wall" id="wallList"></div>
+    </div>
+    <button class="btn ghost" id="btnBack">再写一句微光</button>
+  </section>
+
+</div>
+
+<!-- 夜空动画舞台 -->
+<div class="stage" id="stage">
+  <div class="stars-bg" id="bgStars"></div>
+  <div class="poolGlow"></div>
+  <div class="stageTip" id="stageTip">微光正在飞向夜空 …</div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const KEY = 'day7_wish_pool_records';
+
+/* ============ 元素 ============ */
+const $ = id => document.getElementById(id);
+const stepForm = $('stepForm'), stepDone = $('stepDone'), stepWall = $('stepWall');
+const nameEl = $('name'), sidEl = $('sid'), msgEl = $('msg'), cntEl = $('cnt');
+const stage = $('stage'), bgStars = $('bgStars'), stageTip = $('stageTip');
+
+function show(el){
+  [stepForm, stepDone, stepWall].forEach(s => s.classList.remove('on'));
+  el.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============ 输入交互 ============ */
+msgEl.addEventListener('input', () => {
+  cntEl.textContent = msgEl.value.length;
+});
+$('tags').addEventListener('click', e => {
+  const t = e.target.closest('.tag');
+  if(!t) return;
+  msgEl.value = t.textContent;
+  cntEl.textContent = msgEl.value.length;
+  msgEl.focus();
+});
+
+/* ============ 校验 ============ */
+function setErr(el, on){ el.classList.toggle('on', on); }
+function validate(){
+  const name = nameEl.value.trim();
+  const sid  = sidEl.value.trim();
+  const msg  = msgEl.value.trim();
+  const e1 = name.length < 2 || name.length > 20;
+  const e2 = !/^\d{8,20}$/.test(sid);
+  const e3 = msg.length < 5;
+
+  setErr($('errName'), e1);
+  setErr($('errSid'),  e2);
+  setErr($('errMsg'),  e3);
+  return (!e1 && !e2 && !e3) ? {name, sid, msg} : null;
+}
+
+/* ============ 生成背景星空 ============ */
+function buildStars(n){
+  let html = '';
+  for(let i=0;i<n;i++){
+    const s = (Math.random()*2 + 1).toFixed(1);
+    html += `<i class="dot" style="left:${(Math.random()*100).toFixed(2)}%;
+      top:${(Math.random()*85).toFixed(2)}%;width:${s}px;height:${s}px;
+      animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`;
+  }
+  bgStars.innerHTML = html;
+}
+
+/* ============ 提交核心 ============ */
+$('btnSubmit').addEventListener('click', () => {
+  const data = validate();
+  if(!data) return;
+
+  // 记录（本地存储，后续可替换为问卷星/后端）
+  const records = JSON.parse(localStorage.getItem(KEY) || '[]');
+  records.push({
+    name: data.name,
+    sid: data.sid,
+    message: data.msg,
+    time: new Date().toLocaleString('zh-CN'),
+    score: 10
+  });
+  localStorage.setItem(KEY, JSON.stringify(records));
+
+  flyToNightSky(data.msg);
+});
+
+/* ============ 留言化作星星飞入夜空 ============ */
+function flyToNightSky(text){
+  buildStars(90);
+  stage.classList.add('on');
+  stageTip.classList.remove('on');
+
+  // 起始位置：取留言框在屏幕上的位置
+  const r = msgEl.getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'flyText';
+  fly.textContent = text;
+  fly.style.left = r.left + 'px';
+  fly.style.top  = r.top + 'px';
+  fly.style.width = r.width + 'px';
+  fly.innerHTML = '<div class="star-burst"></div>' + text;
+  document.body.appendChild(fly);
+
+  // 一帧后飞向右上方夜空
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      fly.style.top = '26%';
+      fly.style.opacity = '0';
+      fly.style.transform = 'translateY(-30px) scale(.5)';
+      fly.style.filter = 'blur(2px)';
+    });
+  });
+
+  // 落点爆开一堆小星
+  setTimeout(() => {
+    fly.remove();
+    stageTip.classList.add('on');
+    burstStars();
+  }, 1150);
+
+  // 结束后进入结果页
+  setTimeout(() => {
+    stage.classList.remove('on');
+    stageTip.classList.remove('on');
+    show(stepDone);
+  }, 2600);
+}
+
+/* 星芒炸开 */
+function burstStars(){
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.3;
+  for(let i=0;i<26;i++){
+    const el = document.createElement('i');
+    const size = Math.random()*3 + 2;
+    el.className = 'dot';
+    el.style.cssText = `left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;
+      opacity:1;transition:transform 1.3s cubic-bezier(.2,.7,.3,1),opacity 1.3s;
+      background:${Math.random()>0.5?'#F2C86B':'#FFFFFF'};`;
+    stage.appendChild(el);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 180;
+    requestAnimationFrame(() => {
+      el.style.transform = `translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist}px) scale(.4)`;
+      el.style.opacity = '0';
+    });
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+
+/* ============ 结果页 → 星光墙 ============ */
+$('btnWall').addEventListener('click', () => {
+  renderWall();
+  show(stepWall);
+});
+$('btnBack').addEventListener('click', () => {
+  nameEl.value = ''; sidEl.value = ''; msgEl.value = ''; cntEl.textContent = 0;
+  show(stepForm);
+});
+
+/* ============ 星光墙渲染 ============ */
+const DEMO = [
+  {message:'了解即是最好的保护，愿每个人都被温柔以待。', name:'匿名'},
+  {message:'拥抱不会传播 HIV，偏见才会。', name:'匿名'},
+  {message:'愿检测不再是羞耻，愿治疗触手可及。', name:'匿名'},
+  {message:'你值得被爱，也值得被好好照顾。', name:'匿名'}
+];
+function renderWall(){
+  const mine = JSON.parse(localStorage.getItem(KEY) || '[]')
+    .slice(-2)
+    .map(r => ({message:r.message, name:r.name[0] + '同学'}));
+  const list = [...mine, ...DEMO].slice(0, 8);
+  $('wallList').innerHTML = list.map(w =>
+    `<div class="wish">${escapeHTML(w.message)}<small>— ${escapeHTML(w.name)}</small></div>`
+  ).join('');
+}
+function escapeHTML(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
